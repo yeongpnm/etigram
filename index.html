@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETIGRAM — Etiquette Pictogram</title>
+<meta name="description" content="에티켓(Etiquette)과 픽토그램(Pictogram)을 결합한 에티그램. 공간 8곳, 곳당 9개, 총 72개의 에티켓을 그림으로 전합니다.">
+<meta property="og:title" content="ETIGRAM — Etiquette Pictogram">
+<meta property="og:description" content="장소별 에티켓을 시각화한 72개의 픽토그램 프로젝트">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --ink:#191919; --red:#E61C49; --red-guide:#D72546; --paper:#fff;
+  --muted:rgba(25,25,25,.7); --hair:rgba(25,25,25,.3); --dot:rgba(25,25,25,.5);
+  --gutter:5rem;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+/* 1rem = 10px at the 1920px design width; scales with the window on desktop */
+/* 1rem = 10px on the 1920x1080 Figma frame. The page scales to whichever of width or height runs out first,
+   so the whole frame always fits the window, as in the Figma prototype. */
+html{font-size:clamp(6px,min(calc(100vw / 192),calc(100vh / 108)),13px);-webkit-text-size-adjust:100%}
+@supports (height:100dvh){html{font-size:clamp(6px,min(calc(100vw / 192),calc(100dvh / 108)),13px)}}
+body{background:var(--paper);color:var(--ink);font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;font-size:1.6rem;overflow:hidden;word-break:keep-all}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.fade{transition:opacity .15s}
+.fade:hover{opacity:.3}
+
+/* ---------- Shell ---------- */
+.app{display:grid;grid-template-columns:minmax(0,667fr) minmax(0,1253fr);height:100vh;height:100dvh;max-width:192rem;margin:0 auto}
+.side{display:flex;flex-direction:column;min-height:0;padding:5rem 3.1rem 5rem var(--gutter);overflow:hidden}
+.nav{display:flex;justify-content:space-between;font-size:2.1rem;font-weight:800;line-height:2.5rem;white-space:nowrap}
+.nav a[aria-current=page]{opacity:1}
+.lead{margin-top:4.6rem;flex:none}
+.lead p{font-size:max(1.6rem,12.5px);line-height:1.625;font-weight:500;color:var(--muted);min-height:7.8rem}
+.lead .rule{margin-top:3.8rem}
+.rule{height:0;border-top:1px dashed var(--dot)}
+.lead .block+.block{margin-top:6.2rem}
+.stage{position:relative;flex:1;min-height:0;margin-top:8.6rem}
+.box{position:absolute;inset:0;border:1px solid var(--dot);background:#fff;transition:transform .7s cubic-bezier(.65,0,.35,1);container-type:size}
+.big{position:absolute;left:.1rem;bottom:0;font-size:10rem;line-height:1;font-weight:900;color:#000;white-space:nowrap;transform:translateY(120%);transition:transform .7s cubic-bezier(.65,0,.35,1);pointer-events:none}
+[data-view=about] .box,[data-view=guide] .box{transform:translateX(calc(-100% - 6rem))}
+/* Intro video: already cropped to the Figma frame (Rectangle 1, 586x707), so it simply covers the box. */
+/* contain, not cover: the whole Figma crop always shows, so its top/bottom margins are kept and a taller box adds more white above and below instead of zooming in. */
+.intro,.intro-still{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;object-position:50% 50%}
+/* The still sits under the video, so the box is never blank if the video is slow, blocked or fails to load. */
+.intro{background:transparent}
+.intro.failed{display:none}
+[data-view=cat] .intro,[data-view=cat] .intro-still{display:none}
+.board-slot{display:contents}
+[data-view=about] .big-about,[data-view=guide] .big-guide{transform:none}
+[data-view=about] .lead p{min-height:14.8rem}
+[data-view=about] .lead .rule{margin-top:6.9rem}
+[data-view=guide] .lead p{min-height:5.2rem}
+[data-view=guide] .lead .rule{margin-top:6.4rem}
+[data-view=guide] .lead .block+.block .rule{margin-top:8.6rem}
+
+/* ---------- Right panel ---------- */
+.panel{height:100vh;height:100dvh;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:thin}
+.panel:focus{outline:0}
+.view{animation:enter .45s cubic-bezier(.22,.8,.3,1) both}
+@keyframes enter{from{opacity:0;transform:translateX(1.6rem)}to{opacity:1;transform:none}}
+.view.still{animation:none}
+.pad{padding:22.5rem var(--gutter) 0 0}
+/* Logo motion: Figma "Frame 15" video fill (crop x 11.1-92.2%, y 41.4-100%, shown at 80.36%), cut down to the logo area.
+   Video px 640-1290 x 440-670 lands at panel x 343.3, y 39.2 (522.4 x 184.8) on the 1920 frame. */
+.logo-motion{position:absolute;left:34.33rem;top:3.92rem;width:52.24rem;height:18.48rem;display:none;object-fit:contain;background:#fff;pointer-events:none;z-index:0}
+[data-view=home] .logo-motion,[data-view=cat] .logo-motion{display:block}
+#view{position:relative;z-index:1}
+
+.cat-head{display:flex;align-items:center;height:2.4rem;font-size:2rem;line-height:2.4rem;white-space:nowrap}
+.cat-head .label{font-weight:600;opacity:.3}
+.cat-head .range{margin-left:1.3rem;font-weight:500;opacity:.3}
+.cat-head .line{flex:1;margin-left:2.7rem;border-top:1px dashed var(--dot)}
+.cat-head.on .label{opacity:.8}
+.letters{display:flex;margin-left:3.6rem;gap:3.85rem}
+.letters a{font-weight:500;opacity:.3;transition:opacity .15s}
+.letters a:hover{opacity:.7}
+.letters a[aria-current=page]{font-weight:600;opacity:1}
+
+.rows{list-style:none;margin-top:8.4rem}
+.row{position:relative;display:flex;align-items:flex-start;height:8.1rem;border-top:1px solid var(--hair);padding-top:.7rem}
+.row::before{content:"";position:absolute;left:0;top:-1rem;width:2rem;height:1rem;background:var(--ink)}
+.row .no{width:12.4rem;flex:none;font-size:1.8rem;font-weight:700;line-height:2.2rem}
+.row .go{position:relative;display:flex;align-items:baseline;gap:2.2rem;line-height:2.4rem;white-space:nowrap;transition:opacity .15s}
+.row .go::before{content:"";position:absolute;left:-1.4rem;top:1.3rem;width:31.6rem;height:2.2rem;background:linear-gradient(90deg,rgba(25,25,25,.06) 5%,rgba(25,25,25,0));pointer-events:none}
+.row .go:hover{opacity:.3}
+.row .name{font-size:2rem;font-weight:800;min-width:11.6rem}
+.row .dash{font-size:2rem;font-weight:800}
+.row .space{font-size:1.8rem;font-weight:600}
+.row .ids{margin-left:auto;font-size:1.8rem;font-weight:500;opacity:.5;padding-top:.2rem;white-space:nowrap}
+
+.greet{margin:27.1rem 0 0 6rem;font-size:2rem;font-weight:700;line-height:1.21}
+.greet b{display:block;margin-top:4.5rem;letter-spacing:.4rem;font-weight:700}
+.parade{position:relative;display:grid;grid-template-columns:repeat(5,24.1rem);margin-top:38.1rem;padding-bottom:2.1rem}
+.parade::after{content:"";position:absolute;left:0;right:0;bottom:5rem;border-top:1px solid var(--hair)}
+
+/* ---------- Image + placeholder ---------- */
+.pic{position:relative;display:block;aspect-ratio:1;background:transparent}
+.pic img{width:100%;height:100%;object-fit:contain}
+.pic.missing img{display:none}
+.pic.missing::after{content:attr(data-code);position:absolute;inset:6%;display:flex;align-items:center;justify-content:center;border:1px dashed rgba(25,25,25,.35);color:rgba(25,25,25,.55);font-size:clamp(9px,1.3rem,16px);font-weight:600;letter-spacing:.02em;text-align:center}
+.mirror{transform:scaleX(-1)}
+.mirror.missing{transform:none}
+
+/* ---------- Category ---------- */
+.board{display:flex;flex-direction:column;align-items:center;height:100%;padding-top:min(10.5rem,14cqh)}
+.board h2{font-size:1.8rem;font-weight:700;line-height:2.2rem}
+.thumbs{display:grid;grid-template-columns:repeat(3,min(12.2rem,20cqh));gap:min(1.7rem,2.4cqh) min(2.3rem,3.2cqh);margin-top:min(4.1rem,6cqh)}
+.thumbs a{display:block;opacity:.3;transition:opacity .15s}
+.thumbs a:hover{opacity:.7}
+.thumbs a[aria-current=page]{opacity:1}
+
+.detail{position:relative;display:grid;grid-template-columns:15.6rem 3rem minmax(0,1fr) 3rem 15.9rem;margin-top:4.3rem;align-content:start}
+.detail .meta{position:absolute;left:0;top:3.2rem}
+.detail h1{font-size:1.6rem;font-weight:700;opacity:.8;white-space:pre-wrap;line-height:1.9rem}
+.detail .format{margin-top:1.1rem;font-size:1.6rem;font-weight:500;opacity:.7}
+.hero{grid-column:3;justify-self:center;width:min(58.6rem,100%)}
+.arrow{display:flex;align-items:center;justify-content:center;width:3rem;height:3rem;align-self:start;margin-top:32.4rem;transition:opacity .15s}
+.arrow svg{width:1.6rem;height:2.4rem;fill:none;stroke:currentColor;stroke-width:3.4}
+.arrow:hover{opacity:.3}
+.arrow[disabled]{opacity:.15;cursor:default}
+.arrow.prev{grid-column:2}.arrow.next{grid-column:4}
+.process{grid-column:1/-1;display:grid;grid-template-columns:15.6rem 3rem minmax(0,1fr) 3rem 15.9rem;margin-top:.4rem}
+.process .tag{align-self:center;font-size:1.6rem;font-weight:600;opacity:.8;line-height:1.2}
+.steps{grid-column:3;justify-self:center;width:min(58.6rem,100%);display:grid;grid-template-columns:repeat(4,12.5rem);justify-content:space-between}
+.steps .pic{opacity:.2}
+.steps .pic.final{opacity:1}
+.no-process{grid-column:1/span 3;display:flex;align-items:center;gap:1.4rem;align-self:center;font-size:1.4rem;font-weight:700;color:rgba(25,25,25,.5);white-space:nowrap}
+.no-process::before,.no-process::after{content:"";flex:1;border-top:1px solid rgba(25,25,25,.2)}
+.no-process span{padding:0 .2rem}
+.steps.none{display:grid;grid-template-columns:repeat(4,12.5rem)}
+.steps.none .no-process{height:12.5rem;position:relative}
+.steps.none .no-process::before{border-left:1px solid rgba(25,25,25,.5);height:3.2rem;background:linear-gradient(rgba(25,25,25,.2),rgba(25,25,25,.2)) center/100% 1px no-repeat;border-top:0}
+.steps.none .no-process::after{border-right:1px solid rgba(25,25,25,.5);height:3.2rem;background:linear-gradient(rgba(25,25,25,.2),rgba(25,25,25,.2)) center/100% 1px no-repeat;border-top:0}
+
+/* ---------- About ---------- */
+.about{padding-top:5rem}
+.band{position:relative;overflow:hidden;background:#232323;color:#fff}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.band::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.6)}
+.band .eq{position:absolute;inset:0;z-index:1;display:flex;align-items:center;justify-content:center}
+.b1{height:103rem}
+.b2{height:60.2rem;margin-top:2.6rem}
+.b1 img{width:117.64%}
+.ring{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:none;text-align:center}
+.ring-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring strong{font-weight:500;letter-spacing:.02em}
+.ring small{font-weight:500;opacity:.8}
+.b1 .ring{width:33.4rem;height:33.4rem}.b1 .ring strong{font-size:3.5rem;line-height:4.1rem}.b1 .ring small{font-size:2rem;margin-top:1.1rem}
+.b2 .ring{width:25.6rem;height:25.6rem}.b2 .ring strong{font-size:2.3rem;line-height:2.7rem}.b2 .ring small{font-size:1.5rem;margin-top:.9rem}
+.op{font-weight:200;line-height:1;flex:none;text-align:center}
+.b1 .op{font-size:10rem;font-weight:100;width:14.9rem}
+.b2 .op{font-size:6rem;width:6.9rem}
+.about-copy{max-width:89.7rem;margin:6.2rem 0 8rem;font-size:max(1.6rem,12.5px);line-height:1.625;font-weight:500;color:var(--muted)}
+
+/* ---------- Guidelines ---------- */
+.guide{position:relative;padding-top:6.7rem}
+.sect{position:relative}
+.sect>.top{border-top:1px solid var(--hair);position:relative}
+.sect>.top::before{content:"";position:absolute;left:0;top:-1rem;width:2.1rem;height:1rem;background:var(--ink)}
+.sect h2{font-size:1.8rem;font-weight:700;line-height:2.1rem;padding-top:5.4rem;color:#000}
+.pager{position:absolute;left:106.3rem;top:5rem;display:flex;gap:3.1rem}
+.pager .arrow{margin-top:0}
+.formats{display:grid;grid-template-columns:repeat(3,27.8rem);gap:0 4.55rem;margin:9.5rem 0 0 15.4rem;width:92.5rem}
+.fmt figure{text-align:center}
+.tile{position:relative;display:block;width:100%;aspect-ratio:1;border:.7px solid #000}
+.tile .pic{position:absolute;inset:0}
+.tile svg{position:absolute;inset:0;width:100%;height:100%}
+.tile.ghost .pic{opacity:.15}
+.fmt .cap{display:block;margin-top:1.7rem;font-size:1.6rem;font-weight:500;line-height:1.9rem;color:#000}
+.chev{display:block;width:2.8rem;height:1.2rem;margin:2.7rem auto .6rem;fill:none;stroke:#000;stroke-width:1.2;opacity:.6}
+.diagram{display:block;width:100%;overflow:visible}
+.diagram text{font-family:inherit;fill:#000}
+.sect+.sect{margin-top:0}
+.s-format{min-height:102.3rem}
+.identity{width:80rem;margin:23.6rem 0 0 18rem}
+.diagram.grid{width:81rem;margin:3.5rem 0 5rem 17rem}
+.weights{position:relative;height:71.7rem;margin-top:-1.3rem}
+.weights .big-pic{position:absolute;left:43.2rem;top:0;width:64.3rem}
+.swatches{position:absolute;left:17.3rem;top:10.3rem;display:grid;gap:2.8rem}
+.swatches div{display:flex;align-items:center;gap:1.7rem;font-size:1.6rem;font-weight:700;color:#000}
+.swatches i{display:block;width:6.9rem;height:2.7rem}
+.swatches .w{border:1px dashed #000}
+.lineitem{position:absolute;left:17.3rem;display:flex;align-items:center;gap:1.8rem;font-size:1.6rem;font-weight:700;color:#000;white-space:nowrap}
+.lineitem i{display:block;width:12.6rem;border-top:.3rem dashed var(--ink);flex:none}
+.strip{position:relative;display:grid;grid-template-columns:repeat(6,18.8rem);justify-content:space-between;width:120.4rem;padding:0 2.1rem 6rem 4.5rem}
+.strip::after{content:"";position:absolute;left:0;right:0;bottom:8.3rem;border-top:1px solid var(--hair)}
+
+/* ---------- Mobile ---------- */
+@media (max-width:900px){
+  html{font-size:10px}
+  body{overflow:auto}
+  :root{--gutter:2rem}
+  .app{display:block;height:auto}
+  .side{padding:2.4rem var(--gutter) 0;overflow:visible}
+  .nav{font-size:1.7rem;gap:1.6rem}
+  .lead{margin-top:2.4rem}
+  .lead p,[data-view=about] .lead p,[data-view=guide] .lead p{min-height:0;font-size:1.4rem}
+  .lead .rule,[data-view=about] .lead .rule,[data-view=guide] .lead .rule{margin-top:2rem}
+  .stage{margin-top:2.4rem;flex:none}
+  [data-view=home] .stage{height:auto}
+  [data-view=home] .box{position:relative;inset:auto;aspect-ratio:586/707}
+  [data-view=cat] .stage{height:auto}
+  [data-view=cat] .box{position:relative;inset:auto;container-type:normal;padding:2.4rem 1rem}
+  .big{display:none}
+  [data-view=about] .big-about,[data-view=guide] .big-guide{display:block;position:static;font-size:15vw}
+  [data-view=about] .box,[data-view=guide] .box{display:none}
+  .board{padding:0}
+  .thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;width:100%;max-width:36rem;margin-top:2rem}
+  .panel{height:auto;overflow:visible}
+  .pad{padding:3.2rem var(--gutter) 4rem}
+  .logo-motion{position:relative;left:auto;top:auto;width:min(calc(100% - 4rem),52rem);height:auto;aspect-ratio:650/230;margin:3.2rem auto 0}
+  [data-view=home] .logo-motion+#view .pad,[data-view=cat] .logo-motion+#view .pad{padding-top:1.6rem}
+  .cat-head{height:auto;flex-wrap:wrap;gap:.8rem 0;font-size:1.6rem}
+  .cat-head .line{display:none}
+  .letters{margin-left:1.2rem;gap:1.6rem}
+  .rows{margin-top:3.6rem}
+  .row{height:auto;min-height:7.2rem;flex-wrap:wrap;padding-bottom:1.6rem}
+  .row .no{width:4rem;font-size:1.5rem}
+  .row .go{flex-wrap:wrap;gap:0 .8rem;flex:1;min-width:0;white-space:normal}
+  .row .go::before{display:none}
+  .row .name{min-width:0;font-size:1.6rem}
+  .row .dash{display:none}
+  .row .space{font-size:1.4rem;width:100%}
+  .row .ids{position:absolute;right:0;top:.9rem;font-size:1.2rem;padding:0}
+  .greet{margin:6rem 0 0;font-size:1.8rem}
+  .parade{grid-template-columns:repeat(5,1fr);margin-top:5rem}
+  .parade::after{bottom:calc(2.1rem + 2.4vw)}
+  .detail{display:block;min-height:0;margin-top:2.4rem;position:relative}
+  .detail .meta{position:static;margin-bottom:1.6rem}
+  .detail h1,.detail .format{font-size:1.5rem}
+  .hero{width:100%;padding:0 3.6rem}
+  .arrow{position:absolute;top:calc(50vw + 2rem);margin:0}
+  .arrow.prev{left:-.6rem}.arrow.next{right:-.6rem}
+  .process{display:block;margin-top:2.4rem}
+  .process .tag{display:block;margin-bottom:1rem;font-size:1.4rem}
+  .process .tag br{display:none}
+  .steps{width:100%;grid-template-columns:repeat(4,1fr);gap:.8rem}
+  .steps.none{grid-template-columns:repeat(4,1fr)}
+  .steps.none .no-process{height:auto;font-size:1.1rem;gap:.6rem}
+  .about{padding-top:3.2rem}
+  .b1{height:auto;aspect-ratio:1/1.05}
+  .b2{height:auto;aspect-ratio:1/.72;margin-top:1rem}
+  .b1 .ring{width:34vw;height:34vw}.b1 .ring strong{font-size:4vw;line-height:1.2}.b1 .ring small{font-size:2.8vw;margin-top:.6rem}
+  .b1 .op{font-size:12vw;width:12vw}
+  .b2 .ring{width:25vw;height:25vw}.b2 .ring strong{font-size:2.5vw;line-height:1.2}.b2 .ring small{font-size:2.2vw;margin-top:.4rem}
+  .b2 .op{font-size:7vw;width:6vw}
+  .about-copy{margin:2.4rem var(--gutter) 4rem;font-size:1.4rem}
+  .guide{padding:3.6rem var(--gutter) 0}
+  .pager{left:auto;right:0;top:4.4rem;gap:1.6rem}
+  .sect h2{padding-top:1.8rem;font-size:1.6rem}
+  .s-format{min-height:0}
+  .formats{width:100%;margin:4rem 0 0;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1rem}
+  .fmt .cap{font-size:1.15rem;margin-top:.8rem}
+  .chev{margin:1.2rem auto .6rem;width:2rem}
+  .diagram.identity,.diagram.grid{width:100%;margin:2.4rem 0}
+  .sect+.sect{margin-top:3.6rem}
+  .app{overflow-x:clip}
+  .weights{height:auto;margin-top:3rem}
+  .weights .big-pic{position:static;width:100%;margin-bottom:2rem}
+  .swatches{position:static;grid-template-columns:repeat(3,auto);justify-content:start;gap:1rem 1.4rem;margin-bottom:1.6rem}
+  .swatches div{font-size:1.2rem;gap:.6rem}
+  .swatches i{width:3.2rem;height:1.6rem}
+  .lineitem{position:static;margin-bottom:.6rem;font-size:1.3rem}
+  .lineitem i{display:none}
+  .strip{grid-template-columns:repeat(3,1fr);width:100%;padding:0 0 3rem;margin-top:3rem}
+  .strip::after{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .box,.big,.view{transition:none;animation:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-view="home">
+  <aside class="side">
+    <nav class="nav" aria-label="주요 메뉴">
+      <a class="fade" href="#/">Etiquette Pictogram</a>
+      <a class="fade" href="#/about" data-nav="about">About</a>
+      <a class="fade" href="#/guidelines" data-nav="guide">Guidelines</a>
+    </nav>
+    <div class="lead" id="lead"></div>
+    <div class="stage">
+      <div class="box" id="box">
+        <img class="intro-still" src="assets/video/intro-poster.jpg" alt="" aria-hidden="true">
+        <video class="intro" id="intro" src="assets/video/intro.mp4" poster="assets/video/intro-poster.jpg" muted loop playsinline autoplay preload="auto" aria-label="공간별 에티그램이 그려지는 소개 영상"></video>
+        <div class="board-slot" id="boardSlot"></div>
+      </div>
+      <p class="big big-about" aria-hidden="true">ABOUT<br>ETIGRAM</p>
+      <p class="big big-guide" aria-hidden="true">ETIGRAM<br>GUIDELINES</p>
+    </div>
+  </aside>
+  <main class="panel" id="panel" tabindex="-1">
+    <video class="logo-motion" id="logoMotion" src="assets/video/logo-motion.mp4" poster="assets/video/logo-motion-poster.jpg" muted loop playsinline autoplay preload="auto" aria-label="etigram 로고 모션"></video>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script>
+/* ---------- Content (from the Figma file) ---------- */
+const CATEGORIES = [
+  { key:'A', space:'이동 & 교통 공간', items:[
+    ['대중교통 이용 시 소음 자제','A',1],['교통약자 자리 배려','A',1],['가방 앞으로 착용','A',1],
+    ['하차 승객 우선 배려','A',0],['한 줄 서기 / 질서 유지','A',0],['하차 문 앞 대기 주의','A',0],
+    ['음료 섭취 자제','B',0],['다리 벌리기 주의','A',0],['반려동물 동반 시 이동가방 사용','A',1]]},
+  { key:'B', space:'학습 & 업무 공간', items:[
+    ['시설 내 대화 자제','B',1],['스마트폰 소음 주의','A',0],['장시간 자리 비우기 주의','C',1],
+    ['개인 위생 관리','A',1],['허용 구역 내 음식물 섭취','A',1],['타인 물건 절도 주의','A',1],
+    ['타인 화면 / 작업물 염탐 주의','B',1],['의자 끌기 주의','A',0],['퇴실 시 자리 정리','A',0]]},
+  { key:'C', space:'식음 공간', items:[
+    ['손 청결 유지','A',1],['식사 후 테이블 정리','A',0],['장시간 자리 점유 주의','A',0],
+    ['웨이팅 시 순서 준수','A',0],['허용 구역 내 음식물 섭취','A',1],['외부 음식 반입 주의','A',1],
+    ['손님 / 직원 간 상호 존중','A',0],['식사 시 스마트폰 사용 주의','B',0],['1인 2좌석 이용 주의','A',1]]},
+  { key:'D', space:'문화 & 여가 공간', items:[
+    ['상연 / 공연 중 대화 주의','B',1],['스마트폰 플래쉬 주의','A',1],['지정 좌석 준수','A',1],
+    ['허용 된 경우 외 촬영 금지','A',0],['과한 박수 / 환호 주의','A',1],['스마트폰 비행기 모드 유지','A',0],
+    ['섭취 / 포장지 소음 최소화','C',0],['후속 입장 시 정숙 유지','C',1],['중도 퇴장 시 정숙 유지','C',1]]},
+  { key:'E', space:'운동 & 건강 공간', items:[
+    ['기구 사용 후 청결 유지','A',1],['사용 기구 정리','A',1],['기구 장시간 사용 주의','A',0],
+    ['운동 중 고성 자제','C',0],['과한 박수 / 환호 주의','C',1],['기구 독점 주의','A',0],
+    ['퍼스널 스페이스 존중','A',0],['운동 중 스마트폰 사용 자제','B',0],['기구 통행 방해 주의','A',1]]},
+  { key:'F', space:'종교 & 의례 공간', items:[
+    ['단정한 복장 준수','A',0],['노출 복장 주의','A',1],['의식 중 정숙 유지','C',1],
+    ['의식 중 다리꼬기 주의','C',1],['의식 중 이동 주의','C',1],['의식 중 스마트폰 사용 주의','B',0],
+    ['조문 시 잔 맞대기 주의','A',0],['조문 시 짧은 위로 전달','A',0],['조문 시 동반 아동 주의 지도','A',0]]},
+  { key:'G', space:'주거 & 생활 공간', items:[
+    ['늦은 시간 소음 자제','C',0],['소화전 앞 적치 주의','C',0],['공용 계단 앞 적치 주의','C',1],
+    ['층간 소음 유발 주의','A',1],['승강기 탑승 시 3초 배려','A',1],['공용 주방 청결 유지','A',0],
+    ['반려동물 목줄 착용','A',0],['올바른 분리수거 유지','A',1],['시설 내 흡연 주의','A',0]]},
+  { key:'H', space:'디지털 & 온라인 공간', items:[
+    ['타인 정보 무단 공유 자제','C',1],['온라인 비방 / 욕설 / 조롱 주의','A',0],['온라인 회의 중 음소거 유지','C',0],
+    ['인용 시 출처 명시','A',0],['늦은 시간 연락 자제','C',1],['온라인 회의 중 멀티태스킹 자제','C',1],
+    ['AI 도구 사용 시 명시','A',0],['불확실 정보 공유 자제','C',1],['불쾌한 프로필 설정 주의','A',0]]},
+];
+const LEADS = {
+  home:['공공장소에서의 갈등과 무례함이 사회 문제로 떠오른 지금, 공동체의 신뢰를 회복하고 우리가 무심코 지나쳤던 행동을 되돌아볼 수 있도록 유도한다. 사람 간 배려하고 존중하는 마음을 상기시키고자 함이 이 프로젝트의 주된 목적이다.'],
+  about:['픽토그램이란 Picture와 Gram의 합성어로써 어떤 사람이 보더라도 같은 의미로 통할 수 있는 그림으로 된 언어체계이다. 어떤 대상이나 장소에 관한 정보를 알리기 위해 문자를 사용하지 않고도 같은 의미로 이해할 수 있도록 조합한 그림을 가리킨다.<span style="display:block;height:1.8rem"></span>고대 표의문자와 상형문자가 픽토그램의 기원이며, 18세기 후반 프랑스 파리의 교통 표지판이 현대적 픽토그램의 시작이다. 이후 올림픽 등 여러 분야에서 활용되며 점차 발전되어 왔다.'],
+  guide1:['50 X 50 그리드를 기반으로 72개 에티그램의 일관된 모습을 보여주고자 했으며, 3가지 포맷을 활용하여 에티켓의 설명적인 내용을 최대한 담아내었다.'],
+  guide2:['사람 간의 배려에서 자주 볼 수 있는 미소는 에티켓의 상징이라 할 수 있다. 에티그램의 상황에 맞게, 미소를 그래픽 포인트로써 활용하였다.',
+          '에티그램의 기본 색상은 가시성을 고려한 블랙과 레드 컬러이며, 에티켓의 설명적인 형태를 섬세하게 나타내기 위해 쉐도우 라인을 추가하였다.'],
+};
+
+/* ---------- Helpers ---------- */
+const pad = n => String(n).padStart(2,'0');
+const code = (k,n) => `${k}-${pad(n)}`;
+const catOf = k => CATEGORIES.find(c => c.key === k);
+const pic = (src,label,cls='',alt='') =>
+  `<span class="pic ${cls}" data-code="${label}"><img src="${src}" alt="${alt}" loading="lazy" decoding="async"></span>`;
+const pictogram = (id,cls='',alt='') => pic(`assets/pictograms/${id}.png`,id,cls,alt);
+const chevron = dir => `<svg viewBox="0 0 16 24" aria-hidden="true"><path d="${dir==='prev'?'M13 2 3 12l10 10':'M3 2l10 10L3 22'}"/></svg>`;
+
+/* Mark any image that failed to load so it shows a labelled placeholder. */
+document.addEventListener('error', e => {
+  const t = e.target;
+  if (t.tagName === 'IMG' && t.parentElement.classList.contains('pic')) t.parentElement.classList.add('missing');
+}, true);
+
+/* ---------- Left column ---------- */
+function setLead(list){
+  document.getElementById('lead').innerHTML = list.map(t =>
+    `<div class="block"><p>${t}</p><div class="rule"></div></div>`).join('');
+}
+
+/* ---------- Views ---------- */
+function catHead(active){
+  if (!active) return `<div class="cat-head"><span class="label">Category</span><span class="range">A-H</span><span class="line"></span></div>`;
+  return `<div class="cat-head on"><span class="label">Category</span>
+    <nav class="letters" aria-label="카테고리">${CATEGORIES.map(c =>
+      `<a href="#/category/${c.key.toLowerCase()}" ${c.key===active?'aria-current="page"':''}>${c.key}</a>`).join('')}</nav>
+    <span class="line"></span></div>`;
+}
+
+function homeView(){
+  const rows = CATEGORIES.map((c,i) => `
+    <li class="row">
+      <span class="no">${pad(i+1)}</span>
+      <a class="go" href="#/category/${c.key.toLowerCase()}">
+        <span class="name">Category ${c.key}</span><span class="dash">-</span><span class="space">${c.space}</span>
+      </a>
+      <span class="ids">${c.key}-01 ~ ${c.key}-09</span>
+    </li>`).join('');
+  const parade = [['A-03'],['A-02'],['B-04'],['G-07'],['A-04','mirror']];
+  return `<div class="view pad">
+    ${catHead()}
+    <ol class="rows">${rows}</ol>
+    <p class="greet">Glad to meet you,<br>we are <b>ETIGRAM.</b></p>
+    <div class="parade" aria-hidden="true">${parade.map(([id,c]) => pictogram(id,c||'')).join('')}</div>
+  </div>`;
+}
+
+function board(c,n){
+  return `<div class="board"><h2>${c.key}. ${c.space}</h2>
+    <div class="thumbs">${c.items.map((it,i) => {
+      const id = code(c.key,i+1);
+      return `<a href="#/category/${c.key.toLowerCase()}/${i+1}" ${i+1===n?'aria-current="page"':''} aria-label="${id} ${it[0]}">${pictogram(id)}</a>`;
+    }).join('')}</div></div>`;
+}
+
+function catView(c,n){
+  const [title,fmt,hasProcess] = c.items[n-1];
+  const id = code(c.key,n);
+  const prev = n === 1 ? 9 : n-1, next = n === 9 ? 1 : n+1;
+  const base = `#/category/${c.key.toLowerCase()}/`;
+  const steps = hasProcess
+    ? `<div class="steps">${[1,2,3].map(s => pic(`assets/process/${id}-${s}.png`,`${id} 과정 ${s}`)).join('')}${pictogram(id,'final')}</div>`
+    : `<div class="steps none"><div class="no-process" style="grid-column:1/span 3"><span>NO PROCESS</span></div>${pictogram(id,'final')}</div>`;
+  return `<div class="view pad">
+    ${catHead(c.key)}
+    <article class="detail">
+      <div class="meta"><h1>${id}  ${title}</h1><p class="format">${fmt} Format</p></div>
+      <a class="arrow prev" href="${base}${prev}" aria-label="이전 픽토그램">${chevron('prev')}</a>
+      <div class="hero">${pictogram(id,'',`${id} ${title} 픽토그램`)}</div>
+      <a class="arrow next" href="${base}${next}" aria-label="다음 픽토그램">${chevron('next')}</a>
+      <div class="process">
+        <span class="tag">Development <br>Process &nbsp;&nbsp;&gt;&gt;</span>
+        ${steps}
+      </div>
+    </article>
+  </div>`;
+}
+
+/* Ring outlines use the exact gradient strokes from the Figma ellipses (white fading to transparent). */
+const RING = {
+  lg:{ size:334, r:166, w:2, from:[334,354], to:[-28.5,-108.5] },
+  sm:{ size:256, r:127.25, w:1.5, from:[256,271.329], to:[-21.8443,-83.1617] },
+};
+function ringSvg(type,id,opts={}){
+  const g = RING[type], c = g.size/2;
+  const stops = opts.mid
+    ? '<stop stop-color="#fff"/><stop offset=".451923" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/>'
+    : '<stop stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>';
+  const flip = opts.flip ? ` transform="rotate(-180 ${c} ${c})"` : '';
+  return `<svg class="ring-line" viewBox="0 0 ${g.size} ${g.size}" fill="none" aria-hidden="true">
+    <defs><linearGradient id="${id}" x1="${g.from[0]}" y1="${g.from[1]}" x2="${g.to[0]}" y2="${g.to[1]}" gradientUnits="userSpaceOnUse">${stops}</linearGradient></defs>
+    <circle cx="${c}" cy="${c}" r="${g.r}"${flip} stroke="url(#${id})" stroke-width="${g.w}"/></svg>`;
+}
+
+function aboutView(){
+  return `<div class="view about">
+    <section class="band b1" aria-label="Picture + Gram = Pictogram">
+      <img src="assets/about/picture-gram.jpg" alt="" onerror="this.remove()">
+      <div class="eq">
+        <div class="ring">${ringSvg('lg','r1')}<strong>PICTURE</strong><small>그림</small></div>
+        <span class="op" aria-hidden="true">+</span>
+        <div class="ring">${ringSvg('lg','r2',{flip:true})}<strong>GRAM</strong><small>문자 / 도해</small></div>
+      </div>
+    </section>
+    <section class="band b2" aria-label="Etiquette + Pictogram = Etigram">
+      <img src="assets/about/etigram.jpg" alt="" onerror="this.remove()">
+      <div class="eq">
+        <div class="ring">${ringSvg('sm','r3')}<strong>ETIQUETTE</strong><small>에티켓</small></div>
+        <span class="op" aria-hidden="true">+</span>
+        <div class="ring">${ringSvg('sm','r4',{flip:true})}<strong>PICTOGRAM</strong><small>픽토그램</small></div>
+        <span class="op" aria-hidden="true">=</span>
+        <div class="ring">${ringSvg('sm','r5',{mid:true})}<strong>ETIGRAM</strong><small>에티그램</small></div>
+      </div>
+    </section>
+    <p class="about-copy">에티그램은 에티켓(Etiquette)과 픽토그램(Pictogram)을 결합한 합성어로 장소별로 나타날 수 있는 에티켓을 시각화한 일종의 언어 매체이다. 교통, 문화, 주거 공간 등 대표될 수 있는 공간 8곳을 지정하고 1곳 당 9개, 총 72개의 픽토그램을 제작하였다.</p>
+  </div>`;
+}
+
+const sectionBox = (x,y,s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="#191919" stroke-width="1.2"/><path d="M${x} ${y}l${s} ${s}M${x+s} ${y}l${-s} ${s}" stroke="#191919" stroke-width="1"/>`;
+function formatTile(img,boxes,top,bottom){
+  const scale = 278;
+  return `<span class="tile">${pic(img,'그리드 이미지')}</span><span class="cap">${top}</span>
+    <svg class="chev" viewBox="0 0 28 12" aria-hidden="true"><path d="M1 1l13 10L27 1"/></svg>
+    <span class="tile ghost">${pic(img,'그리드 이미지')}<svg viewBox="0 0 ${scale} ${scale}" aria-hidden="true">${boxes.map(b => sectionBox(...b)).join('')}</svg></span><span class="cap">${bottom}</span>`;
+}
+
+function gridDiagram(){
+  const step = 616/50; let ticksB='', ticksR='';
+  for (let i=0;i<=50;i++){
+    const p = 232+i*step, q = 1875-i*step, long = i%5===0;
+    ticksB += `M${p.toFixed(1)} 1883v${long?25:12}`;
+    ticksR += `M856 ${q.toFixed(1)}h${long?25:12}`;
+  }
+  return `<svg class="diagram grid" viewBox="170 1200 810 770" role="img" aria-label="50 곱하기 50 그리드 구조. 기본 단위 X는 2칸, 1/2X는 1칸이며 전체는 25X이다.">
+    <image href="assets/guidelines/grid.png" x="232" y="1259" width="616" height="616"/>
+    <rect x="380.1" y="1216" width="13" height="659" fill="#D72546" fill-opacity=".07"/>
+    <rect x="183" y="1333" width="665" height="13" fill="#D72546" fill-opacity=".07"/>
+    <path d="M380.1 1216v659M393.1 1216v659M183 1333h665M183 1346h665" stroke="#D72546" stroke-width="1"/>
+    <rect x="232" y="1259" width="616" height="616" fill="none" stroke="#191919"/>
+    <rect x="232" y="1259" width="25" height="25" fill="#191919"/>
+    <path d="M232 1216v34M257 1216v34M233 1919v34M847 1919v34M927 1260h34M927 1874h34" stroke="#191919"/>
+    <path d="${ticksB}${ticksR}" stroke="#191919" fill="none"/>
+    <path d="M234 1935h269M577 1935h270M911 1261v269M911 1604v270" stroke="#191919"/>
+    <text x="245" y="1239" text-anchor="middle" font-size="18" font-weight="700">X</text>
+    <text x="404" y="1230" font-size="16" style="fill:#D72546">1/2x</text>
+    <text x="183" y="1320" font-size="16" style="fill:#D72546">1/2x</text>
+    <text x="541" y="1941" text-anchor="middle" font-size="16">25x</text>
+    <text x="911" y="1573" text-anchor="middle" font-size="16">25x</text>
+  </svg>`;
+}
+
+function guide1View(){
+  return `<div class="view guide">
+    <section class="sect s-format">
+      <div class="top"><h2>Format System</h2></div>
+      <div class="pager">
+        <button class="arrow prev" disabled aria-label="이전 가이드라인">${chevron('prev')}</button>
+        <a class="arrow next" href="#/guidelines/2" aria-label="다음 가이드라인">${chevron('next')}</a>
+      </div>
+      <div class="formats">
+        <div class="fmt"><figure>${formatTile('assets/guidelines/format-a.png',[[33,33,212]],'A Format','L Section')}</figure></div>
+        <div class="fmt"><figure>${formatTile('assets/guidelines/format-b.png',[[33,111,134],[110,34,134]],'B Format','M / M Section')}</figure></div>
+        <div class="fmt"><figure>${formatTile('assets/guidelines/format-c.png',[[33,34,65],[110,111,134]],'C Format','S / M Section')}</figure></div>
+      </div>
+    </section>
+    <section class="sect">
+      <div class="top"><h2>Grid System</h2></div>
+      ${gridDiagram()}
+    </section>
+  </div>`;
+}
+
+const LOGO = `<svg class="diagram identity" viewBox="180 380 800 350" role="img" aria-label="etigram 로고. g 아래 곡선은 미소(Smile), m은 두 사람(People)을 뜻한다.">
+  <g fill="none" stroke="#DCDCDC" stroke-width="2"><rect x="227" y="422" width="701" height="185"/><rect x="194" y="389" width="767" height="251"/><rect x="194" y="389" width="35" height="35"/><rect x="926" y="389" width="35" height="35"/><rect x="194" y="605" width="35" height="35"/><rect x="926" y="605" width="35" height="35"/></g>
+  <g font-size="12" font-weight="700" style="fill:#DCDCDC" text-anchor="middle"><text x="577" y="411" style="fill:#DCDCDC">CLEAR SPACE</text><text x="577" y="627" style="fill:#DCDCDC">CLEAR SPACE</text><text transform="translate(216 515) rotate(-90)" style="fill:#DCDCDC">CLEAR SPACE</text><text transform="translate(944 515) rotate(-90)" style="fill:#DCDCDC">CLEAR SPACE</text></g>
+  <g transform="translate(227 422)">
+    <g fill="#191919" fill-opacity=".15">
+      <path d="M89.0847 113.003C82.7704 127.851 72.31 134.743 56.182 134.743C43.173 134.743 31.3052 127.889 24.8768 116.734L108.56 81.3254L106.278 75.5001C97.6052 53.3793 77.4832 39.1017 55.0408 39.1017C24.6866 39.1017 0 65.1822 0 97.2402C0 129.298 24.6866 154.617 56.182 154.617C81.5152 154.617 100.078 141.482 108.446 117.61L111.451 109.043H90.7584L89.0847 112.965V113.003ZM81.1348 71.3501L19.8177 97.0879C19.8177 75.8428 35.6035 58.5954 55.0408 58.5954C65.0067 58.5954 74.4401 63.2023 81.1348 71.312V71.3501Z"/>
+      <path d="M143.212 20.674H123.167V112.089C123.167 125.643 127.351 136.608 135.263 143.88C141.463 149.553 149.717 152.561 159.188 152.561C160.596 152.561 162.041 152.485 163.487 152.371L169.344 151.838V132.801L162.688 133.068C156.221 133.22 151.581 131.887 148.538 128.994C145 125.605 143.212 119.932 143.212 112.127V61.5271H169.344V41.6526H143.212V20.7502V20.674Z"/>
+      <path d="M208.105 0H188.25V30.3447H208.105V0Z"/><path d="M208.105 41.5764H188.25V152.333H208.105V41.5764Z"/>
+      <path d="M369.69 50.4857C360.257 58.9761 355.274 71.5404 355.274 86.808V152.371H375.13V86.808C375.13 77.2896 377.716 70.0556 382.851 65.3344C388.329 60.3087 397.001 58.1385 407.918 59.0142L414.879 59.5853V40.32L409.136 39.7108C393.007 38.0356 379.39 41.7668 369.69 50.4857Z"/>
+      <path d="M471.86 39.1017C441.506 39.1017 416.781 65.1822 416.781 97.2402C416.781 129.298 441.468 154.617 471.86 154.617C484.907 154.617 497.345 149.82 507.083 141.025V152.333H526.939V97.2402C526.939 65.1822 502.252 39.1017 471.86 39.1017ZM507.083 97.2402C507.083 117.914 491.297 134.743 471.86 134.743C452.423 134.743 436.637 117.914 436.637 97.2402C436.637 76.5662 452.423 59.1665 471.86 59.1665C491.297 59.1665 507.083 76.2235 507.083 97.2402Z"/>
+      <path d="M336.863 61.6032V41.7288H281.823C249.795 41.7288 223.739 66.4386 223.739 96.8594C223.739 127.28 249.795 151.99 281.823 151.99C313.85 151.99 339.146 127.28 339.146 96.8594C339.146 83.8002 334.353 71.3501 325.566 61.6032H336.863ZM319.252 96.8594C319.252 116.315 302.439 132.116 281.785 132.116C261.13 132.116 243.785 116.315 243.785 96.8594C243.785 77.4038 260.826 61.6032 281.785 61.6032C302.743 61.6032 319.252 77.4038 319.252 96.8594Z"/>
+    </g>
+    <g fill="#D72546" fill-opacity=".1"><rect x="169.02" y="1.08" width="19.5" height="182.84"/><rect x="208.02" y="1.08" width="16.25" height="182.84"/><rect x="336.96" y="1.08" width="18.42" height="182.84"/><rect x="526.56" y="1.08" width="20.59" height="182.84"/><rect x="108.35" y="1.08" width="15.17" height="182.84"/></g>
+    <g fill="#191919">
+      <path transform="translate(227 150)" d="M94.8767 0.725977C54.6676 33.5098 14.84 2.06331 13.1614 0.725977L12.284 0L0 15.131L0.877427 15.857C12.2077 25.1037 32.503 35 55.4688 35C74.1618 35 91.5578 28.5426 107.123 15.857L108 15.131L95.716 0L94.8386 0.725977H94.8767Z"/>
+      <path transform="translate(580 0)" d="M10 30C15.5172 30 20 25.596 20 20.1757V0H0V20.1757C0 25.596 4.48276 30 10 30Z"/>
+      <path transform="translate(647 0)" d="M10 30C15.5172 30 20 25.596 20 20.1757V0H0V20.1757C0 25.596 4.48276 30 10 30Z"/>
+      <path transform="translate(547 39)" d="M70 8.73613L69.0499 8.05244C61.7535 2.77277 52.899 0 43.4745 0C18.6971 0 0 18.7257 0 43.6047V113H20.0272V43.6047C20.0272 29.7408 29.6797 20.0551 43.4745 20.0551C49.5928 20.0551 55.0651 21.9163 59.2454 25.4487L60.4615 26.4743L61.2215 24.5371C63.5396 18.5738 64.8317 15.3072 69.278 9.64773L70 8.69815V8.73613Z"/>
+      <path transform="translate(614 39)" d="M43.4048 0C29.1143 0 16.8817 5.92538 8.95529 16.6366C8.57421 17.0924 0 28.3355 0 43.6047V113H19.8922V43.6047C19.8922 29.7408 29.5716 20.0551 43.4048 20.0551C57.2379 20.0551 67.1078 29.7408 67.1078 43.6047V113H87V43.6047C87 18.3459 68.6702 0 43.4048 0Z"/>
+    </g>
+  </g>
+  <path d="M509 619v52M845 590v81" stroke="#191919" stroke-dasharray="3 3"/>
+  <g font-size="30" font-weight="700"><text x="507" y="712" text-anchor="middle">Smile</text><text x="671" y="712" text-anchor="middle" font-size="24">+</text><text x="845" y="712" text-anchor="middle">People</text></g>
+</svg>`;
+
+function guide2View(){
+  const strip = [['A-05','mirror'],['E-06'],['C-05'],['A-06'],['A-04','mirror'],['F-05']];
+  return `<div class="view guide">
+    <section class="sect s-format">
+      <div class="top"><h2>Core Identity</h2></div>
+      <div class="pager">
+        <a class="arrow prev" href="#/guidelines" aria-label="이전 가이드라인">${chevron('prev')}</a>
+        <button class="arrow next" disabled aria-label="다음 가이드라인">${chevron('next')}</button>
+      </div>
+      ${LOGO}
+    </section>
+    <section class="sect">
+      <div class="top"><h2>Line Weight &amp; Color</h2></div>
+      <div class="weights">
+        <div class="big-pic">${pictogram('C-06','', 'C-06 외부 음식 반입 주의 픽토그램')}</div>
+        <div class="swatches">
+          <div><i style="background:#191919"></i>#191919</div>
+          <div><i style="background:#E61C49"></i>#E61C49</div>
+          <div><i class="w"></i>#FFFFFF</div>
+        </div>
+        <div class="lineitem" style="top:34.4rem">Shadow Line : 2.7pt<i></i></div>
+        <div class="lineitem" style="top:39.8rem">Main Line : 5.4pt<i></i></div>
+        <div class="lineitem" style="top:51.6rem">Caution Line : 5.4pt<i></i></div>
+      </div>
+      <div class="strip">${strip.map(([id,c]) => pictogram(id,c||'')).join('')}</div>
+    </section>
+  </div>`;
+}
+
+/* ---------- Router ---------- */
+const app = document.getElementById('app'), panel = document.getElementById('panel'), box = document.getElementById('boardSlot');
+const intro = document.getElementById('intro'), logoMotion = document.getElementById('logoMotion'), viewEl = document.getElementById('view');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+if (reduceMotion.matches){ intro.removeAttribute('autoplay'); intro.controls = true; logoMotion.removeAttribute('autoplay'); }
+logoMotion.muted = true;
+intro.muted = true; /* set as a property too: some browsers only allow autoplay when it is */
+intro.addEventListener('error', () => intro.classList.add('failed'));
+/* If the browser blocks autoplay, start on the first click, tap, key or scroll instead. */
+function retryIntro(){ if (!reduceMotion.matches) syncIntro(app.dataset.view); }
+['pointerdown','keydown','wheel','touchstart'].forEach(t => addEventListener(t, retryIntro, {passive:true}));
+/* Play only while the home screen is showing; it resumes where it left off when you come back. */
+function playIf(v,on){ if (on && !reduceMotion.matches){ if (v.paused){ const p = v.play(); if (p) p.catch(() => {}); } } else v.pause(); }
+/* Intro plays on the home screen only; the logo motion on home and category screens, as in Figma. */
+function syncIntro(view){ playIf(intro, view === 'home'); playIf(logoMotion, view === 'home' || view === 'cat'); }
+const BLANK = '';
+function route(hash){
+  const parts = (hash || location.hash).replace(/^#\/?/,'').split('/').filter(Boolean);
+  let view = 'home', html, lead = LEADS.home, title = 'ETIGRAM — Etiquette Pictogram', boxHtml = BLANK, cat = null, num = 0;
+  if (parts[0] === 'about'){
+    view = 'about'; html = aboutView(); lead = LEADS.about; title = 'About — ETIGRAM';
+  } else if (parts[0] === 'guidelines'){
+    view = 'guide';
+    if (parts[1] === '2'){ html = guide2View(); lead = LEADS.guide2; }
+    else { html = guide1View(); lead = LEADS.guide1; }
+    title = 'Guidelines — ETIGRAM';
+  } else if (parts[0] === 'category' && catOf((parts[1]||'').toUpperCase())){
+    cat = catOf(parts[1].toUpperCase());
+    num = Math.min(9,Math.max(1,parseInt(parts[2],10)||1));
+    view = 'cat'; html = catView(cat,num); boxHtml = board(cat,num);
+    title = `${code(cat.key,num)} ${cat.items[num-1][0]} — ETIGRAM`;
+  } else {
+    html = homeView();
+  }
+  const token = ++routeToken;
+  document.title = title;
+  /* Moving between pictograms or categories (as in the Figma prototype): nothing slides or redraws.
+     The category letters, the arrows and the left box stay as they are; only their links and the
+     selected marks change, and only the changing parts (title, format, big pictogram, process row,
+     thumbnails when the category changes) are swapped, once all of their new images are decoded. */
+  if (view === 'cat' && app.dataset.view === 'cat' && viewEl.querySelector('.detail')){
+    patchCategory(cat, num, html, boxHtml, token);
+    return;
+  }
+  app.dataset.view = view;
+  setLead(lead);
+  box.innerHTML = boxHtml;
+  syncIntro(view);
+  viewEl.innerHTML = html;
+  panel.scrollTop = 0;
+  window.scrollTo(0,0);
+  document.querySelectorAll('[data-nav]').forEach(a => {
+    if (a.dataset.nav === view) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+  });
+  if (view === 'cat'){ viewEl.dataset.cat = cat.key; preloadCategory(cat.key); }
+}
+let routeToken = 0;
+
+function patchCategory(c, n, html, boxHtml, token){
+  const next = document.createElement('div'); next.innerHTML = html;
+  const nextBoard = document.createElement('div'); nextBoard.innerHTML = boxHtml;
+  const sameCat = viewEl.dataset.cat === c.key;
+  const parts = {
+    meta: next.querySelector('.detail .meta'),
+    hero: next.querySelector('.hero'),
+    process: next.querySelector('.process'),
+    thumbs: sameCat ? null : nextBoard.querySelector('.thumbs'),
+    boardTitle: nextBoard.querySelector('.board h2'),
+  };
+  const imgs = [parts.hero, parts.process, parts.thumbs].filter(Boolean).flatMap(el => [...el.querySelectorAll('img')]);
+  imgs.forEach(i => { i.loading = 'eager'; i.decoding = 'sync'; });
+  const ready = Promise.all(imgs.map(i => (i.decode ? i.decode() : Promise.resolve()).catch(() => {})));
+  Promise.race([ready, new Promise(r => setTimeout(r, 3000))]).then(() => {
+    if (token !== routeToken) return;
+    const live = viewEl.querySelector('.detail');
+    /* swap only what changes, all in one frame */
+    live.querySelector('.meta').replaceWith(parts.meta);
+    live.querySelector('.hero').replaceWith(parts.hero);
+    live.querySelector('.process').replaceWith(parts.process);
+    const nPrev = n === 1 ? 9 : n - 1, nNext = n === 9 ? 1 : n + 1, base = `#/category/${c.key.toLowerCase()}/`;
+    live.querySelector('.arrow.prev').setAttribute('href', base + nPrev);
+    live.querySelector('.arrow.next').setAttribute('href', base + nNext);
+    viewEl.querySelectorAll('.letters a').forEach(a => {
+      if (a.textContent.trim() === c.key) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+    });
+    const liveBoard = box.querySelector('.board');
+    if (liveBoard){
+      if (parts.thumbs){ liveBoard.querySelector('.thumbs').replaceWith(parts.thumbs); liveBoard.querySelector('h2').textContent = parts.boardTitle.textContent; }
+      else liveBoard.querySelectorAll('.thumbs a').forEach((a,i) => { if (i + 1 === n) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+    }
+    viewEl.dataset.cat = c.key;
+    preloadCategory(c.key);
+  });
+}
+
+/* Keep decoded copies of the current category's images, so stepping through it never waits. */
+const preloaded = new Map();
+function preloadCategory(k){
+  const c = catOf(String(k||'').toUpperCase()); if (!c || preloaded.has(c.key)) return;
+  const keep = []; preloaded.set(c.key, keep);
+  const srcs = [];
+  if (!preloaded.has('*')){ preloaded.set('*', keep); CATEGORIES.forEach(cc => cc.items.forEach((_,i) => srcs.push(`assets/pictograms/${code(cc.key,i+1)}.png`))); } /* all 72 pictograms: ~0.9 MB */
+  c.items.forEach((it,i) => { const id = code(c.key,i+1); srcs.push(`assets/pictograms/${id}.png`); if (it[2]) [1,2,3].forEach(s => srcs.push(`assets/process/${id}-${s}.png`)); });
+  const load = () => srcs.forEach(s => { const im = new Image(); im.src = (window.__A && window.__A[s]) || s; if (im.decode) im.decode().catch(() => {}); keep.push(im); });
+  ('requestIdleCallback' in window) ? requestIdleCallback(load) : setTimeout(load, 200);
+}
+
+/* Handle in-site links in place instead of through a page navigation: no reload, no flash,
+   and it works the same inside preview frames that treat link clicks as page loads. */
+function navigate(href){
+  if (href === location.hash && app.dataset.view !== 'home') { route(href); return; }
+  try { history.pushState(null, '', href); } catch (e) {}
+  route(href);
+}
+document.addEventListener('click', e => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href^="#/"]'); if (!a) return;
+  e.preventDefault();
+  navigate(a.getAttribute('href'));
+});
+addEventListener('popstate', () => route());
+addEventListener('hashchange', () => route());
+addEventListener('keydown', e => {
+  if (e.altKey || e.metaKey || e.ctrlKey) return;
+  const t = e.key === 'ArrowLeft' ? '.arrow.prev' : e.key === 'ArrowRight' ? '.arrow.next' : null;
+  if (!t) return;
+  const a = panel.querySelector(`a${t}`);
+  if (a) navigate(a.getAttribute('href'));
+});
+route();
+</script>
+</body>
+</html>
