@@ -701,6 +701,16 @@ addEventListener('keydown', e => {
   const a = panel.querySelector(`a${t}`);
   if (a) navigate(a.getAttribute('href'));
 });
+/* A custom domain was set and removed once; browsers that visited in between kept a cached
+   redirect to that domain for the site's main address. Opening the site by any other address
+   (e.g. .../index.html) re-fetches the main address from the network, which replaces it. */
+try {
+  if (/^https?:$/.test(location.protocol) && !sessionStorage.getItem('rootRefreshed')){
+    const base = new URL('./', location.href);
+    [base.href, base.href.replace(/\/$/, '')].forEach(u => fetch(u, {cache:'reload'}).catch(() => {}));
+    sessionStorage.setItem('rootRefreshed', '1');
+  }
+} catch (e) {}
 route();
 </script>
 </body>
